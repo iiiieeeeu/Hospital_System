@@ -16,13 +16,12 @@ public class MenuOptions {
                         "| 1. Add New Patient                                    |\n" +
                         "| 2. Add Service to Patient                             |\n" +
                         "| 3. Search Patient                                     |\n" +
-                        "| 4. Print Invoice                                      |\n" +
+                        "| 4. Discharge Patient & Print Invoice                  |\n" +
                         "| 5. Hospital Dashboard                                 |\n" +
                         "| 6. Assign Doctor to Patient                           |\n" +
-                        "| 7. Manage Services Catalog (Admin)                    |\n" +
-                        "| 8. Exit                                               |\n" +
+                        "| 7. Exit                                               |\n" +
                         "--------------------------------------------------------\n" +
-                        "Enter your choice (1-8): ");
+                        "Enter your choice (1-7): ");
     }
 
     public static void addNewPatient(Scanner input) {
@@ -31,8 +30,17 @@ public class MenuOptions {
         System.out.println("---------------------------------------------------");
         System.out.println("Enter Patient's Full Name: ");
         String name = input.nextLine();
-        System.out.println("Enter Patient's Age");
-        int age = input.nextInt();
+
+
+
+        int age = -1;
+        while (!isInRange(age, 0, 120)) {
+            System.out.println("Enter Patient's Age: ");
+            age = readValidNumber(input);
+            if (!isInRange(age, 0, 120)) {
+                System.out.println("Age must be between 0 and 120. Please try again.");
+            }
+        }
         Gender gender = null;
         while (gender == null) {
             System.out.println("Choose Gender (1. Male, 2. Female): ");
@@ -85,12 +93,20 @@ public class MenuOptions {
 
         System.out.println("Enter Drug Allergies (or press Enter for None): ");
         String drug = input.nextLine();
-        Patient p = Hospital.registerPatient(name,age,gender,bloodType,medicalH,drug);
-
-        System.out.println("Patient added successfully!");
-        System.out.println("Patient Name: " + p.getName()+"\n"+ "Patient Number: " + p.getPatientNumber()+"\n"+"Patient Age: " + p.getAge() + "\n" +" Patient Gender: " + p.getGender() + "\n" +"Patient Blood Type: " + p.getBloodType() + "\n"+"Patient Medical History: " + p.getMedicalHistory()+ "\n"+"Patient Drug Allergies: " + p.getDrugAllergies() );
-        System.out.println("***************************************************************");
-    }
+        try {
+            Patient p = Hospital.registerPatient(name, age, gender, bloodType, medicalH, drug);
+            System.out.println("Patient added successfully!");
+            System.out.println("Patient Name: " + p.getName() + "\n"
+                    + "Patient Number: " + p.getPatientNumber() + "\n"
+                    + "Patient Age: " + p.getAge() + "\n"
+                    + "Patient Gender: " + p.getGender() + "\n"
+                    + "Patient Blood Type: " + p.getBloodType() + "\n"
+                    + "Patient Medical History: " + p.getMedicalHistory() + "\n"
+                    + "Patient Drug Allergies: " + p.getDrugAllergies());
+            System.out.println("***************************************************************");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Failed to add patient: " + e.getMessage());}
+        }
 
     public static void addServiceToPatient(Scanner input,
             MedicalService[] hospitalMedicalServices) {
@@ -98,34 +114,34 @@ public class MenuOptions {
         System.out.println("|                ADD SERVICE TO PATIENT         |");
         System.out.println("------------------------------------------------");
         System.out.println("Enter Patient Number: ");
-        int patientNumber = input.nextInt();
-        input.nextLine();
-        findPatient(patientNumber);
+        int patientNumber = readValidNumber(input);
+        Patient targetPatient = findPatient(patientNumber);
+        if (targetPatient == null) {
+            System.out.println("Patient not found.");
+            return;
+        }
 
         System.out.println("\nAvailable Services:");
         for (int i = 0; i < hospitalMedicalServices.length; i++) {
-            System.out.printf("%d. %-20s | %s IQD\n", (i + 1),
+            System.out.printf("%d. %-20s | %,.0f IQD\n", (i + 1),
                     hospitalMedicalServices[i].getName(), hospitalMedicalServices[i].getPrice());
         }
-        System.out.println("\n Select a service to add (1-" + hospitalMedicalServices.length + "): ");
-        int serviceChoice = input.nextInt();
-        input.nextLine();
-        if (serviceChoice < 1 || serviceChoice > hospitalMedicalServices.length) {
+        System.out.println("\nSelect a service to add (1-" + hospitalMedicalServices.length + "): ");
+        int serviceChoice = readValidNumber(input);
+        if (!isInRange(serviceChoice, 1, hospitalMedicalServices.length)) {
             System.out.println("Invalid service choice.");
             return;
         }
         MedicalService selectedMedicalService = hospitalMedicalServices[serviceChoice - 1];
-        findPatient( patientNumber).addService(selectedMedicalService);
-        System.out.println("Service added successfully to patient " + findPatient( patientNumber) + ".");
-    }
+        targetPatient.addService(selectedMedicalService);
+        System.out.println("Service added successfully to patient " + targetPatient + ".");}
 
     public static void searchPatient(Scanner input) {
         System.out.println("\n------------------------------------------------");
         System.out.println("|                SEARCH PATIENT                 |");
         System.out.println("---------------------------------------------------");
         System.out.println("Enter Patient Number: ");
-        int patientNumber = input.nextInt();
-        input.nextLine();
+        int patientNumber = readValidNumber(input);
         Patient targetPatient =  findPatient( patientNumber);
         if (targetPatient == null) {
             System.out.println("Patient not found.");
@@ -158,33 +174,28 @@ public class MenuOptions {
         System.out.println("|                DISCHARGE PATIENT              |");
         System.out.println("---------------------------------------------------");
         System.out.println("Enter Patient Number: ");
-        int patientNumber = input.nextInt();
-        input.nextLine();
-        Patient targetPatient = Hospital.findPatient( patientNumber);
+        int patientNumber = readValidNumber(input);
+        Patient targetPatient = Hospital.dischargePatient(patientNumber);
         if (targetPatient == null) {
-
             System.out.println("Patient not found.");
             return;
         }
-        System.out.println("Patient " + targetPatient.getName() + " discharged successfully.");
         System.out.println("\n===========================================================");
         System.out.println("|                    HOSPITAL INVOICE                     |");
         System.out.println("============================================================");
-        System.out.println("Patient Name : " + targetPatient.getName());
+        System.out.println("Patient Name   : " + targetPatient.getName());
         System.out.println("Patient Number : " + targetPatient.getPatientNumber());
         System.out.println("------------------------------------------------------------");
-        System.out.printf("Total Amount Due: %.2f IQD\n", targetPatient.calculateTotalCost());
+        System.out.printf("Total Amount Due: %,.2f IQD\n", targetPatient.calculateTotalCost());
         System.out.println("=============================================================");
-         targetPatient = Hospital.dischargePatient(patientNumber);
         System.out.println("Patient " + targetPatient.getName()
                 + " has been discharged and moved to the discharged patients list.");
-
     }
 
     public static void hospitalDashboard() {
         System.out.println("\n------------------------------------------------");
         System.out.println("|              HOSPITAL DASHBOARD               |");
-        System.out.println("---------------------------------------------------");
+        System.out.println("--------------------------------------------------");
         int activeCount =Hospital.getActiveCount();
         int dischargedCount = Hospital. getDischargedCount();
         int totalPatients = activeCount + dischargedCount;
@@ -252,7 +263,7 @@ public class MenuOptions {
         while (!isValid) {
             String userInput = input.nextLine();
             try {
-                number = Integer.parseInt(userInput);
+                number = Integer.parseInt(userInput.trim());
                 isValid = true;
             } catch (NumberFormatException e) {
                 System.out.println("Invalid input. Please enter a valid number: ");

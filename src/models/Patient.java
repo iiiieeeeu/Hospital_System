@@ -1,5 +1,7 @@
 package models;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 public class Patient {
     private String name;
     private int age;
@@ -11,7 +13,9 @@ public class Patient {
     private static int patientCounter = 1;
 
     private ArrayList<MedicalService> medicalServices;
-
+    public List<MedicalService> getServices() {
+        return Collections.unmodifiableList(medicalServices);
+    }
     public Patient(String name, int age, Gender gender, BloodType bloodType,
                    String medicalHistory, String drugAllergies) {
         if (name == null || name.isBlank())
@@ -29,6 +33,7 @@ public class Patient {
         this.medicalHistory = clean(medicalHistory);
         this.drugAllergies = clean(drugAllergies);
         this.medicalServices = new ArrayList<>();
+
     }
 
     private static String clean(String text) {
@@ -57,10 +62,12 @@ public class Patient {
         return drugAllergies;
     }
 
-    public ArrayList<MedicalService> getServices() {
-        return medicalServices;
-    }
+
+
     public void addService(MedicalService medicalService) {
+        if (medicalService == null) {
+            throw new IllegalArgumentException("Medical service cannot be null.");
+        }
         if (medicalServices == null) {
             medicalServices = new ArrayList<>();
         }
@@ -88,9 +95,15 @@ public class Patient {
     }
 
     public Department getDepartment() {
-        return attendingDoctor == null ? null : attendingDoctor.getDepartment();
+        return attendingDoctor == null ? null : attendingDoctor.getDepartment();}
+        @Override
+        public String toString() {
+            return name + " (ID: " + patientNumber + ")";
+        }
     }
-}
+
+
+
 
 
 

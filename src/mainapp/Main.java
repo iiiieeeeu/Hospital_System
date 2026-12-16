@@ -16,8 +16,8 @@ public class Main {
     private static Scanner input = new Scanner(System.in);
 
     private static final MedicalService[] HOSPITAL_MEDICAL_SERVICES = {
-            new MedicalService("General Checkup", 50),
-            new MedicalService("Blood Test", 30),
+            new MedicalService("General Checkup", 50000),
+            new MedicalService("Blood Test", 30000),
             new MedicalService("X-Ray", 40000),
             new MedicalService("ECG (Heart Test)", 50000),
             new MedicalService("Surgery", 500000),
@@ -32,8 +32,7 @@ public class Main {
 
         while (true) {
             MenuOptions.printMainMenu();
-            int choice = input.nextInt();
-            input.nextLine();
+            int choice = MenuOptions.readValidNumber(input);
             switch (choice) {
                 case 1:
                     MenuOptions.addNewPatient(input);
