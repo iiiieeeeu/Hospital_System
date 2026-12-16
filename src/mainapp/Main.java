@@ -26,9 +26,9 @@ public class Main {
 
 
     public static void main(String[] args) {
-      Hospital.addDoctor( "Ahmed Ali", Department.EMERGENCY);
-        Hospital.addDoctor( "Sara Hassan", Department.SURGERY);
-        Hospital.addDoctor("Omar Khaled", Department.PEDIATRICS);
+      Hospital.addDoctor( "Ahmed Mohammed", Department.EMERGENCY);
+        Hospital.addDoctor( "Huda Muntadher", Department.SURGERY);
+        Hospital.addDoctor("Batool Mohammed", Department.PEDIATRICS);
 
         while (true) {
             MenuOptions.printMainMenu();
